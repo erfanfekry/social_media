@@ -1,0 +1,13 @@
+{% if page.has_previous %}
+    <a href="{{ request.path }}?page={{ page.previous_page_number }}"><<</a>
+{% endif %}
+
+{% if page.number %}
+    page {{ page.number }} of {{ paginator.num_pages }}
+{% endif %}
+
+{% if page.has_next %}
+    <a href={{ request.path }}{% if qauery %}?q={% else %}?page={% endif %}{{ page.next_page_number }}>>></a>
+{% endif %}
+
+

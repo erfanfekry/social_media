@@ -1,0 +1,41 @@
+{% extends 'parent/base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+
+    {% load static %}
+    {% load thumbnail %}
+
+{% with user=request.user %}
+    <h4>{{ user.username }}</h4>
+    {% if user.photo %}
+        <a href="{{ user.photo.url }}">
+        <img src="{% thumbnail user.photo 200x200 quality=80 %}"style="border-radius: 50%">
+        </a>
+    {% endif %}
+{% endwith %}
+
+ <table style="width: 80%; border: 2px solid black">
+        <tr>
+            <th>Row Number</th>
+            <th>Post</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+        {% for post in posts %}
+        <tr>
+            <th>{{forloop.counter}}</th>
+            <th><a href="{{ post.get_absolute_url }}">{{ post.description|truncatewords:5 }}</a></th>
+            <th><a href="{% url 'social:edit-post' post.id %}">Edit</a></th>
+            <th><a href="{% url 'social:delete-post' post.id %}">Delete</a></th>
+        </tr>
+        {% endfor %}
+</table>
+    <h3>Saved Posts</h3>
+
+    {% for post in saved_posts %}
+        <p><a href="{{post.get_absolute_url}}">{{ post.description|truncatewords:5 }}</a></p>
+     {% empty %}
+        There are no saved posts yet!
+    {% endfor %}
+
+{% endblock %}

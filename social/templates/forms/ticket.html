@@ -1,0 +1,52 @@
+{% extends 'parent/base.html' %}
+{% block title %}Ticket Form{% endblock %}
+{% block content %}
+    {% if sent %}
+        Your ticket was successfully sent to the support team.
+    {% endif %}
+    <form method="post">
+    {% csrf_token %}
+        Name:
+    <input type="text" name="name" required maxlength="200",
+            {% if form.name.value%}value="{{ form.name.value }}"{% endif %}>
+        <br>
+        Message:
+    <textarea  name="message" >
+            {% if form.message.value%}{{ form.message.value }}{% endif %}</textarea>
+        <br>
+        Phone:
+    <input type="text" name="phone" required maxlength="30"
+           {% if form.phone.value%}value="{{ form.phone.value }}"{% endif %}>
+        <br>
+        Email:
+    <input type="email" name="email"
+           {% if form.email.value%}value="{{ form.email.value }}"{% endif %}>
+        <br>
+    Subject:
+    <select name="subject" >
+        <option value="پیشنهاد"
+                {% if form.subject.value == "پیشنهاد" %} selected {% endif %} >پیشنهاد</option>
+        <option value="انتقاد"
+                {% if form.subject.value == "انتقاد" %} selected {% endif %} >انتقاد</option>
+        <option value="گزارش"
+                {% if form.subject.value == "گزارش" %} selected {% endif %} >گزارش</option>
+    </select>
+        <br>
+    <input type="submit" value="ثبت">
+    </form>
+
+    {% if form.errors %}
+        {% for field in form %}
+            {% if field.errors %}
+                {% for error in field.errors %}
+                    {{ field.label }} : {{ error }}
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    {% if form.non_field_errors %}
+        {{ form.non_field_errors }}
+    {% endif %}
+
+{% endblock %}

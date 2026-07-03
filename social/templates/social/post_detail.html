@@ -1,0 +1,119 @@
+{% extends 'parent/base.html' %}
+{% block title %}Post List{% endblock %}
+{% block content %}
+    <h1 style="text-align: center"> Post Detail {% if tags %}Tagged By '{{ tags.first.name }}'{% endif %}</h1>
+
+    <div class="post" data-post-id="{{ post.id }}">
+
+        {% for img in post.images.all %}
+            <img style="border-radius: 20%" src="{{ img.image_file.url }}" alt="img_file">
+        {% endfor %}
+        <h4>
+            <a href="{% url 'social:user-detail' post.author.username %}">{{ post.author.username }}</a>
+        </h4>
+        <h4>{{ post.description|linebreaks }}</h4>
+        Created at: {{ post.created|date:'M d'}}
+        <br><br>
+        <button class="like-button">
+             {% if request.user in post.likes.all %}
+                 Unlike
+            {% else %}
+                 Like
+            {% endif %}
+        </button>
+        <span class="likes-count">{{ post.likes.count }} Likes</span>
+    </div>
+        <button class="save-button">
+             {% if request.user in post.saved_by.all %}
+                 Unsave
+            {% else %}
+                 Save
+            {% endif %}
+        </button>
+    <br>
+    {% for tag in post.tags.all %}
+            <a href="{% url 'social:post_list_by_tags' tag.name %}">{{ tag }}</a>
+    {% if not forloop.last %}, {% endif %}
+    {% endfor %}
+    <h3>Similar Posts</h3>
+    {% for similar in similar_posts %}
+        <p><a href="{{similar.get_absolute_url}}">{{ similar.description|truncatewords:5 }}</a></p>
+     {% empty %}
+        There are no similar posts
+    {% endfor %}
+    <hr>
+    <h3 class="comment-count">{{ comments.count }} Comments</h3>
+    <div class="comment-section">
+    {% for comment in comments %}
+        <b>{{ comment.name }}</b>: {{ comment.message|linebreaks }}
+        <br>
+     {% empty %}
+        <p id="no-comment">There are no comments yet!</p>
+    {% endfor %}
+    </div>
+    <hr>
+    <h4>Write your comment</h4>
+
+    {% include 'forms/comment_form.html' %}
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script>
+        $(document).ready(function (){
+            $('.like-button').click(function (){
+                var post_id = $(this).closest('.post').data('post-id');
+                var button = $(this);
+                var csrfToken = '{{ csrf_token }}';
+
+                $.ajax({
+                    type: 'POST',
+                    url: '{% url 'social:like-post' %}',
+                    data: {'post_id': post_id, 'csrfmiddlewaretoken': csrfToken},
+                    success: function (data){
+                        if (data.liked){
+                            button.text('Unlike');
+                        } else {
+                            button.text('Like');
+                        }
+                        $('.likes-count').text(data.likes_count + ' Likes');
+                    },
+                });
+            });
+
+            $('.save-button').click(function() {
+                var button = $(this);
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/save-post/',
+                    data: {'post_id': {{post.id}}, 'csrfmiddlewaretoken': '{{ csrf_token }}' },
+                    success: function(data){
+                        if (data.saved){
+                            button.text('Unsave');
+                        } else {
+                            button.text('Save');
+                        }
+                    },
+                });
+            });
+
+            $('#comment-form').on('submit', function(event) {
+                event.preventDefault();
+                $.ajax({
+                    type: 'GET',
+                    url: '{% url 'social:comment' post.id %}',
+                    data: {'name': $('#name-input').val(),
+                            'message': $('#message').val(),
+                            'post_id': '{{ post.id }}',
+                            'csrfmiddlewaretoken': '{{ csrf_token }}' },
+                    dataType: 'json',
+                    success: function(data){
+                        $('.comment-section').append(data.html_snippet)
+                        $('.comment-count').text(data.comment_count + ' Comments')
+                        $('#no-comment').text('')
+
+                    },
+                });
+            });
+        });
+    </script>
+{% endblock %}

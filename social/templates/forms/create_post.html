@@ -1,0 +1,18 @@
+{% extends 'parent/base.html' %}
+{% block title %}{% if post %}Edit Post{% else %}Create Post{% endif %}{% endblock %}
+{% block content %}
+<h2>{% if post %}Edit Post{% else %}Create New Post{% endif %}</h2>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="file" name="img" alt="img_file" multiple>
+    <br><br>
+    {% for img in post.images.all %}
+        <img src="{{ img.image_file.url }}" alt="{{ img.image_file.name }}">
+        {{ img.image_file.name }}
+        <a href="{% url 'social:delete-image' img.id %}">delete</a>
+        <br>
+    {% endfor %}
+    <p><button type="submit">{% if post %}Edit Post{% else %}Create Post{% endif %}</button></p>
+</form>
+{% endblock %}

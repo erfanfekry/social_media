@@ -1,0 +1,13 @@
+<h3>Messages</h3>
+<br>
+{% for ticket in tickets %}
+    <hr>
+    <h4>Ticket Info</h4>
+    <p>Subject: {{ ticket.subject }}</p>
+    <p>Message: {{ ticket.message }}</p>
+    <br>
+    <p><b>Admin Message:</b> {{ ticket.admin_message }} </p>
+{% empty %}
+        You don't have any messages.
+
+{% endfor %}

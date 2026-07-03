@@ -1,0 +1,30 @@
+<img style="width: 150px;height: 150px; display: block; margin: 0 auto" src="/media/UI_images/socialmedialogo.jpg" alt="as">
+    <br>
+    <div style="display: block; margin: 0 auto">
+        <a style="margin-right: 10px" href="{% url 'social:post_list' %}">Posts</a>
+        {% if user.is_authenticated %}
+        |
+        <a style="margin-right: 10px; margin-left: 10px" href="{% url 'social:ticket-message' %}">Messages</a>
+        |
+        <a style="margin-right: 10px; margin-left: 10px" href="{% url 'social:create_post' %}">New Post</a>
+        |
+        <a style="margin-right: 10px; margin-left: 10px" href="{% url 'social:ticket' %}">New Ticket</a>
+        |
+        <a style="margin-right: 10px; margin-left: 10px" href="{% url 'social:profile' %}">Profile</a>
+        |
+         <a style="margin-right: 10px; margin-left: 10px" href="{% url 'social:logout' %}">Logout</a>
+         {% if user.is_superuser %}
+        |
+        <a style="margin-right: 10px; margin-left: 10px; text-align: right; display: inline-block" href="{% url 'admin:index' %}">Admin Panel</a>
+        {% endif %}
+        {% else %}
+        |
+        <a style="margin-right: 10px; margin-left: 10px" href="{% url 'social:login' %}">Login</a>
+        |
+        <a style="margin-right: 10px; margin-left: 10px" href="{% url 'social:user-register' %}">Register</a>
+        {% endif %}
+    </div>
+    <br>
+        {% include 'forms/searchbox.html' %}
+    <hr>
+

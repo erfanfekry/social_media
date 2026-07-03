@@ -1,0 +1,6 @@
+<form id="comment-form" method="post">
+    {% csrf_token %}
+    <p>Name: <input id='name-input' type="text" name="name" required></p>
+    <p>Message: <textarea style="height: 100px; width: 250px" id="message" name="message" required></textarea ></p>
+    <button id="send-button" type="submit">Send</button>
+</form>
