@@ -35,6 +35,7 @@ def post_paginator(request, posts):
     except EmptyPage:
         posts = []
     return posts, paginator
+
 @login_required
 def profile(request):
     posts = Post.objects.filter(author=request.user)
@@ -60,6 +61,7 @@ class UserLogin(LoginView):
             else:
                 return redirect('social:profile')
         return super().post(request, *args, **kwargs)
+    
 @login_required
 def user_logout(request):
     if request.method == 'POST':
@@ -85,7 +87,6 @@ def user_register(request):
         form = UserRegisterForm()
     return render(request, 'registration/user_register.html', {'form': form})
 
-
 @login_required
 def user_edit(request):
     if request.method == 'POST':
@@ -97,22 +98,6 @@ def user_edit(request):
         form = UserEditForm(instance=request.user)
     return render(request, 'registration/user_register.html', {'form': form})
 
-
-# @login_required
-# def ticket(request):
-#     if request.method == "POST":
-#         form = TicketForm(request.POST)
-#         if form.is_valid():
-#             cd = form.cleaned_data
-#             message = f"{cd['name']}\n{cd['email']}\n{cd['phone']}\n{cd['message']}"
-#             sender_mail = 'erfanfekry@gmail.com'
-#             receiver_mail = 'erfan_fekri@email.kntu.ac.ir'
-#             send_mail(cd['subject'], message, sender_mail, [receiver_mail], fail_silently=False)
-#             sent = True
-#     else:
-#         form = TicketForm()
-#     return render(request, 'forms/ticket.html', {'form': form, 'sent': sent})
-
 @login_required
 def ticket(request):
     if request.method == "POST":
@@ -123,11 +108,11 @@ def ticket(request):
                                   email=cd['email'], phone=cd['phone'],
                                   subject=cd['subject']
                                   )
-            # message = f"{cd['name']}\n{cd['email']}\n{cd['phone']}\n{cd['message']}"
-            # sender_mail = 'erfanfekry@gmail.com'
-            # receiver_mail = cd['email']
-            # send_mail(cd['subject'], message, sender_mail, [receiver_mail], fail_silently=False)
-            # sent = True
+            message = f"{cd['name']}\n{cd['email']}\n{cd['phone']}\n{cd['message']}"
+            sender_mail = 'erfanfekry@gmail.com'
+            receiver_mail = cd['email']
+            send_mail(cd['subject'], message, sender_mail, [receiver_mail], fail_silently=False)
+            sent = True
             return redirect( 'social:post_list')
     else:
         form = TicketForm()
@@ -169,6 +154,7 @@ def post_detail(request, post_id):
         'comment_form' : CommentForm()
     }
     return render(request,'social/post_detail.html', context)
+
 @login_required
 def create_post(request):
     if request.method == 'POST':
@@ -190,45 +176,29 @@ def create_post(request):
     else:
         form = CreatePostForm()
     return render(request, 'forms/create_post.html', {'form': form})
+
 @login_required
 def search_view(request, pagination=True):
-            tags = None
-            paginator = None
-            query = request.GET.get('query', '')
-            if query != '':
-            # form = SearchForm(data=request.GET)
-            # if form.is_valid():
-            #     query = form.cleaned_data['query']
-                results1 = Post.objects.annotate(similarity=TrigramSimilarity('tags__name', query)).filter(similarity__gt=0.3)
-                results2 = (Post.objects. annotate(similarity=TrigramSimilarity('description', query)).
-                            filter(similarity__gt=0.1))
-                posts = (results1 | results2).select_related('author').distinct()
+    tags = None
+    paginator = None
+    query = request.GET.get('query', '')
+    if query != '':
+        results1 = Post.objects.annotate(similarity=TrigramSimilarity('tags__name', query)).filter(similarity__gt=0.3)
+        results2 = (Post.objects. annotate(similarity=TrigramSimilarity('description', query)).
+                    filter(similarity__gt=0.1))
+        posts = (results1 | results2).select_related('author').distinct()
 
-                if pagination:
-                    posts, paginator = post_paginator(request, posts)
-                context = {
-                    'query':query,
-                    'posts': posts,
-                    'paginator':paginator
-                }
-                return render(request, 'social/post_list.html', context)
-            else:
-                return redirect(request.META.get('HTTP_REFERER'))
-# @login_required
-# def comment_view(request, post_id):
-#     print(post_id)
-#     if request.method == 'POST':
-#         print(request.POST)
-#         form = CommentForm(request.POST)
-#         if form.is_valid():
-#             comment = form.save(commit=False)
-#             comment.post = get_object_or_404(Post, id=post_id)
-#             comment.save()
-#             return redirect(request.META.get('HTTP_REFERER'))
-#     else:
-#         form = CommentForm()
-#     return render (request, 'forms/comment_form.html', {'form': form})
-
+        if pagination:
+            posts, paginator = post_paginator(request, posts)
+        context = {
+            'query':query,
+            'posts': posts,
+            'paginator':paginator
+        }
+        return render(request, 'social/post_list.html', context)
+    else:
+        return redirect(request.META.get('HTTP_REFERER'))
+            
 @login_required
 def comment_view(request, post_id):
     if request.headers.get('x-requested-with') == 'XMLHttpRequest':
@@ -247,19 +217,6 @@ def comment_view(request, post_id):
     else:
         form = CommentForm()
         return render (request, 'forms/comment_form.html', {'form': form})
-
-    #     print(request.POST)
-    #     form = CommentForm(request.POST)
-    #     if form.is_valid():
-    #         comment = form.save(commit=False)
-    #         comment.post = get_object_or_404(Post, id=post_id)
-    #         comment.save()
-    #         return redirect(request.META.get('HTTP_REFERER'))
-    # else:
-    #     form = CommentForm()
-    # return render (request, 'forms/comment_form.html', {'form': form})
-
-
 
 @login_required
 def edit_post(request, post_id):
@@ -283,8 +240,8 @@ def edit_post(request, post_id):
     else:
         form = CreatePostForm(instance=post)
     return render(request, 'forms/create_post.html', {'form': form, 'post':post})
-@login_required
 
+@login_required
 def delete_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
     for img in post.images.all():
@@ -292,14 +249,15 @@ def delete_post(request, post_id):
         im_storage.delete(im_path)
     post.delete()
     return redirect(request.META.get('HTTP_REFERER'))
-@login_required
 
+@login_required
 def delete_image(request, image_id):
     img = get_object_or_404(Image, id=image_id)
     im_storage, im_path = img.image_file.storage, img.image_file.path
     im_storage.delete(im_path)
     img.delete()
     return redirect(request.META.get('HTTP_REFERER'))
+
 @login_required
 @require_POST
 def like_post(request):
@@ -346,6 +304,7 @@ def save_post(request):
         response_data = {'error': 'invalid post id'}
 
     return JsonResponse(response_data)
+
 @login_required
 def user_list(request, username=None):
     if username:

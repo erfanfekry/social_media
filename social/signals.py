@@ -25,7 +25,7 @@ def profile_autofill(sender, instance, **kwargs):
         instance.bio = 'Hey, I\'m new here.'
         instance.save()
     elif not instance.job:
-        instance.job = 'Prostitute'
+        instance.job = 'worker'
         instance.save()
 
 

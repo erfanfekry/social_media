@@ -4,7 +4,6 @@ from django.template.defaultfilters import slugify
 from taggit.managers import TaggableManager
 from django.urls import reverse
 from taggit.models import Tag
-# Create your models here.
 from django_resized import ResizedImageField
 
 
@@ -21,9 +20,6 @@ class User(AbstractUser):
             photo_storage, photo_path = self.photo.storage, self.photo.path
             photo_storage.delete(photo_path)
         super().delete(*args, **kwargs)
-
-    # def get_absolute_url(self):
-    #     return reverse('social:user-detail', kwargs={'username': self.username})
 
 class Post(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='posts')

@@ -1,10 +1,12 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from social import views
+
+
 app_name = 'social'
+
 urlpatterns = [
     path('profile/', views.profile, name='profile'),
-    # path('login/', auth_views.LoginView.as_view(), name='login'),
     path('login/', views.UserLogin.as_view(), name='login'),
     path('logout/', views.user_logout, name='logout'),
     path('user-register/', views.user_register, name='user-register'),

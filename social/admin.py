@@ -1,13 +1,8 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.core.mail import send_mail
-
 from .models import *
-# Register your models here
-# @admin.register(Image)
-# class ImageAdmin2(admin.ModelAdmin):
-#     list_display = ['title', 'description']
-#     ordering = ['title']
+
 
 class CommentInline(admin.TabularInline):
     model = Comment
@@ -16,9 +11,6 @@ class CommentInline(admin.TabularInline):
 class ImageInline(admin.TabularInline):
     model = Image
     extra = 0
-
-# class CommentInlines(admin.StackedInline):
-#     model = Comment
 
 @admin.register(User)
 class UserAdmin(UserAdmin):
