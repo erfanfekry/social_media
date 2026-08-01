@@ -59,7 +59,7 @@ The application uses PostgreSQL as the database backend and Django ORM for effic
 
 Clone the repository:
 ```bash
-git clone <repository-url>
+git clone https://github.com/erfanfekry/social_media_app.git
 cd social_media_app
 ```
 Install dependencies:
